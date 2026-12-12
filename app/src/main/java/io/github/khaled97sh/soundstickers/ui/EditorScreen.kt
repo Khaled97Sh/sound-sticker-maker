@@ -38,7 +38,7 @@ import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.TextFields
-import androidx.compose.material.icons.filled.VolumeOff
+import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -91,7 +91,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private val EMOJIS = listOf("😂", "🤣", "😍", "❤️", "😮", "😢", "😡", "👍", "👏", "🎉", "🔥", "🙏", "😎", "🤔", "😴", "😅")
+internal val EMOJIS = listOf("😂", "🤣", "😍", "❤️", "😮", "😢", "😡", "👍", "👏", "🎉", "🔥", "🙏", "😎", "🤔", "😴", "😅")
 private val TEXT_COLORS = listOf(Color.White, Color(0xFFFFD600), Color(0xFFFF3B30), Color(0xFF34C759), Color(0xFF0A84FF), Color.Black)
 private const val MIN_SOUND_MS = 200f
 
@@ -270,7 +270,7 @@ fun EditorScreen(store: PackStore, packId: String, onDone: () -> Unit) {
                             val a = start.toLong(); val b = end.toLong()
                             scope.launch { Speaker.play(withContext(Dispatchers.Default) { Pcm.prepare(c, a, b) }) }
                         }) { Icon(Icons.Filled.PlayArrow, stringResource(R.string.play)) }
-                        IconButton(onClick = { Speaker.stop(); clip = null }) { Icon(Icons.Filled.VolumeOff, stringResource(R.string.remove_sound)) }
+                        IconButton(onClick = { Speaker.stop(); clip = null }) { Icon(Icons.AutoMirrored.Filled.VolumeOff, stringResource(R.string.remove_sound)) }
                     }
                     Text(stringResource(R.string.drag_hint), style = MaterialTheme.typography.bodySmall)
                     if (cutLong) Text(stringResource(R.string.long_file), style = MaterialTheme.typography.bodySmall)
@@ -301,7 +301,7 @@ fun EditorScreen(store: PackStore, packId: String, onDone: () -> Unit) {
 }
 
 @Composable
-private fun Section(title: String, content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+internal fun Section(title: String, content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium)

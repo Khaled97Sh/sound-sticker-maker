@@ -7,6 +7,7 @@ import android.media.MediaCodecList
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.net.Uri
+import android.util.Log
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
@@ -26,6 +27,10 @@ object AudioCodec {
             } ?: error("no audio track")
             ex.selectTrack(track)
             val inFmt = ex.getTrackFormat(track)
+            // Decoders keep the encoder's priming samples at the start. The player drops them, so we must too,
+            // or the sound arrives late against the picture.
+            val delay = if (inFmt.containsKey(MediaFormat.KEY_ENCODER_DELAY)) inFmt.getInteger(MediaFormat.KEY_ENCODER_DELAY) else 0
+            Log.i("SoundStickers", "audio track: $inFmt")
             val codec = MediaCodec.createDecoderByType(inFmt.getString(MediaFormat.KEY_MIME)!!)
             codec.configure(inFmt, null, null, 0)
             codec.start()
@@ -70,7 +75,9 @@ object AudioCodec {
             } finally {
                 codec.stop(); codec.release()
             }
-            return Clip(out.toArray(), rate)
+            val all = out.toArray()
+            Log.i("SoundStickers", "decoded ${all.size} samples at $rate Hz, dropping $delay priming samples")
+            return Clip(if (delay in 1 until all.size) all.copyOfRange(delay, all.size) else all, rate)
         } finally {
             ex.release()
         }

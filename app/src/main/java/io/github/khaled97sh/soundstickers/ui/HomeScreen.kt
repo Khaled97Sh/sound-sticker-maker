@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -77,9 +78,9 @@ fun HomeScreen(store: PackStore, onOpen: (String) -> Unit) {
 
     if (creating) NewPackDialog(
         onDismiss = { creating = false },
-        onCreate = { name, publisher ->
+        onCreate = { name, publisher, animated ->
             creating = false
-            onOpen(store.create(name, publisher).id)
+            onOpen(store.create(name, publisher, animated).id)
         },
     )
 }
@@ -101,7 +102,8 @@ private fun PackCard(store: PackStore, p: StickerPack, onClick: () -> Unit) {
 }
 
 @Composable
-private fun NewPackDialog(onDismiss: () -> Unit, onCreate: (String, String) -> Unit) {
+private fun NewPackDialog(onDismiss: () -> Unit, onCreate: (String, String, Boolean) -> Unit) {
+    var animated by rememberSaveable { mutableStateOf(true) }
     var name by rememberSaveable { mutableStateOf("") }
     var publisher by rememberSaveable { mutableStateOf("") }
     val ok = name.isNotBlank() && publisher.isNotBlank()
@@ -112,9 +114,14 @@ private fun NewPackDialog(onDismiss: () -> Unit, onCreate: (String, String) -> U
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(name, { name = it.take(128) }, label = { Text(stringResource(R.string.pack_name)) }, singleLine = true)
                 OutlinedTextField(publisher, { publisher = it.take(128) }, label = { Text(stringResource(R.string.publisher)) }, singleLine = true)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(animated, { animated = true }, label = { Text(stringResource(R.string.kind_video)) })
+                    FilterChip(!animated, { animated = false }, label = { Text(stringResource(R.string.kind_still)) })
+                }
+                Text(stringResource(R.string.kind_note), style = MaterialTheme.typography.bodySmall)
             }
         },
-        confirmButton = { TextButton(onClick = { onCreate(name, publisher) }, enabled = ok) { Text(stringResource(R.string.create)) } },
+        confirmButton = { TextButton(onClick = { onCreate(name, publisher, animated) }, enabled = ok) { Text(stringResource(R.string.create)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }

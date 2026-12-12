@@ -18,6 +18,8 @@ data class StickerPack(
     val version: Int,
     val stickers: List<Sticker>,
     val nextIndex: Int,
+    /** Animated packs hold only animated WebP stickers; WhatsApp does not allow mixing. */
+    val animated: Boolean = false,
 ) {
     val tray: String get() = TRAY_FILE
 
@@ -51,10 +53,10 @@ class PackStore(private val root: File) {
     fun get(id: String): StickerPack? = if (isSafeName(id)) load(id) else null
 
     @Synchronized
-    fun create(name: String, publisher: String): StickerPack {
+    fun create(name: String, publisher: String, animated: Boolean = false): StickerPack {
         var id = "pack_" + System.currentTimeMillis()
         while (dir(id).exists()) id += "_"
-        val pack = StickerPack(id, name.trim(), publisher.trim(), 1, emptyList(), 1)
+        val pack = StickerPack(id, name.trim(), publisher.trim(), 1, emptyList(), 1, animated)
         dir(id).mkdirs()
         save(pack)
         return pack
@@ -126,7 +128,7 @@ class PackStore(private val root: File) {
 
         fun toJson(p: StickerPack) = JSONObject().apply {
             put("id", p.id); put("name", p.name); put("publisher", p.publisher)
-            put("version", p.version); put("nextIndex", p.nextIndex)
+            put("version", p.version); put("nextIndex", p.nextIndex); put("animated", p.animated)
             put("stickers", JSONArray().apply {
                 p.stickers.forEach { s ->
                     put(JSONObject().apply {
@@ -156,6 +158,7 @@ class PackStore(private val root: File) {
                 version = o.getInt("version"),
                 stickers = stickers,
                 nextIndex = o.optInt("nextIndex", stickers.size + 1),
+                animated = o.optBoolean("animated", false),
             )
         }
     }

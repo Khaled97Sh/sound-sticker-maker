@@ -51,7 +51,7 @@ class StickerProvider : ContentProvider() {
             "whatsapp_will_not_cache_stickers", "animated_sticker_pack",
         ))
         packs.forEach { p ->
-            c.addRow(arrayOf<Any>(p.id, p.name, p.publisher, p.tray, "", "", "", "", "", "", p.version.toString(), 0, 0))
+            c.addRow(arrayOf<Any>(p.id, p.name, p.publisher, p.tray, "", "", "", "", "", "", p.version.toString(), 0, if (p.animated) 1 else 0))
         }
         return c
     }

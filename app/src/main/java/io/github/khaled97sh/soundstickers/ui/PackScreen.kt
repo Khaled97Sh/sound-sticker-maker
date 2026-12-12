@@ -77,6 +77,8 @@ fun PackScreen(store: PackStore, id: String, onBack: () -> Unit, onAddSticker: (
     var askDeletePack by remember { mutableStateOf(false) }
     var askDeleteSticker by remember { mutableStateOf<Sticker?>(null) }
     val player = remember { mutableStateOf<MediaPlayer?>(null) }
+    // Bumped on every tap so the picture starts again together with the sound.
+    val restarts = remember { mutableStateOf(mapOf<String, Int>()) }
 
     BackHandler(onBack = onBack)
     DisposableEffect(Unit) { onDispose { player.value?.release(); player.value = null } }
@@ -171,11 +173,15 @@ fun PackScreen(store: PackStore, id: String, onBack: () -> Unit, onAddSticker: (
                         Modifier.aspectRatio(1f).clip(RoundedCornerShape(12.dp))
                             .background(MaterialTheme.colorScheme.surfaceVariant)
                             .combinedClickable(
-                                onClick = { s.sound?.let { play(store.file(p.id, it)) } },
+                                onClick = {
+                                    restarts.value = restarts.value + (s.image to (restarts.value[s.image] ?: 0) + 1)
+                                    s.sound?.let { play(store.file(p.id, it)) }
+                                },
                                 onLongClick = { askDeleteSticker = s },
                             ),
                     ) {
-                        FileImage(store.file(p.id, s.image), s.image, Modifier.fillMaxSize().padding(6.dp))
+                        if (p.animated) AnimatedFileImage(store.file(p.id, s.image), s.image, restarts.value[s.image] ?: 0, Modifier.fillMaxSize().padding(6.dp))
+                        else FileImage(store.file(p.id, s.image), s.image, Modifier.fillMaxSize().padding(6.dp))
                         if (s.sound != null) Icon(
                             Icons.AutoMirrored.Filled.VolumeUp, stringResource(R.string.sound_badge),
                             Modifier.align(Alignment.BottomEnd).padding(4.dp).size(22.dp)

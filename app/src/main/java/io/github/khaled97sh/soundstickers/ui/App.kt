@@ -2,7 +2,11 @@ package io.github.khaled97sh.soundstickers.ui
 
 import android.graphics.BitmapFactory
 import android.os.Build
+import android.graphics.ImageDecoder
+import android.graphics.drawable.AnimatedImageDrawable
+import android.widget.ImageView
 import androidx.compose.foundation.Image
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.MaterialTheme
@@ -48,7 +52,8 @@ fun App(store: PackStore) {
             }
             route.startsWith("edit:") -> {
                 val id = route.removePrefix("edit:")
-                EditorScreen(store, id, onDone = { route = "pack:$id" })
+                if (store.get(id)?.animated == true) VideoEditorScreen(store, id, onDone = { route = "pack:$id" })
+                else EditorScreen(store, id, onDone = { route = "pack:$id" })
             }
             else -> HomeScreen(store, onOpen = { route = "pack:$it" })
         }
@@ -64,4 +69,24 @@ fun FileImage(file: File, key: Any, modifier: Modifier = Modifier) {
     val b = bmp
     if (b != null) Image(b, contentDescription = null, modifier = modifier, contentScale = ContentScale.Fit)
     else Box(modifier)
+}
+
+/** Plays an animated WebP (loops forever); a still file just shows its picture. */
+@Composable
+fun AnimatedFileImage(file: File, key: Any, restart: Int = 0, modifier: Modifier = Modifier) {
+    AndroidView(
+        modifier = modifier,
+        factory = { c -> ImageView(c).apply { scaleType = ImageView.ScaleType.FIT_CENTER } },
+        update = { v ->
+            val state = key to restart
+            if (v.tag != state) {
+                v.tag = state
+                runCatching {
+                    val d = ImageDecoder.decodeDrawable(ImageDecoder.createSource(file))
+                    v.setImageDrawable(d)
+                    if (d is AnimatedImageDrawable) { d.repeatCount = AnimatedImageDrawable.REPEAT_INFINITE; d.start() }
+                }
+            }
+        },
+    )
 }
