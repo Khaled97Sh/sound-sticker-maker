@@ -16,7 +16,7 @@
     <string name="tap_hint">Tap a sticker to hear it. Hold it to delete it.</string>
     <string name="add_sticker">Add sticker</string>
     <string name="add_to_whatsapp">Add to WhatsApp</string>
-    <string name="added_to_whatsapp">In WhatsApp ✓ New stickers reach it on their own.</string>
+    <string name="added_to_whatsapp">In WhatsApp ✓ Added new stickers? Tap Update, then reopen WhatsApp.</string>
     <string name="no_whatsapp">WhatsApp is not installed on this phone.</string>
     <string name="old_whatsapp">Your WhatsApp is older than 2.26.48.10, so it will add the stickers without their sounds. Update WhatsApp to hear them.</string>
     <string name="whatsapp_refused">WhatsApp did not add the pack: %1$s</string>
@@ -67,4 +67,7 @@
     <string name="err_video">Could not read this video: %1$s</string>
     <string name="err_too_big">This part is too heavy for a WhatsApp sticker (500 KB). Cut a shorter part.</string>
     <string name="err_sticker_check">The sticker did not pass the WhatsApp check: %1$s</string>
+    <string name="settings">Settings</string>
+    <string name="language">Language</string>
+    <string name="update_in_whatsapp">Update in WhatsApp</string>
 </resources>

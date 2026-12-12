@@ -117,10 +117,11 @@ fun PackScreen(store: PackStore, id: String, onBack: () -> Unit, onAddSticker: (
         val installed = WhatsApp.installed(ctx)
         if (installed.isEmpty()) { message = noWhatsApp; return }
         val missing = WhatsApp.missingIn(ctx, p.id)
-        if (missing.isEmpty()) { added = true; return }
+        // Already in WhatsApp: send it again anyway, which makes WhatsApp read the new stickers.
+        val target = missing.ifEmpty { installed }
         try {
-            val intent = if (missing.size > 1) Intent.createChooser(WhatsApp.addIntent(p.id, p.name, null), chooserTitle)
-            else WhatsApp.addIntent(p.id, p.name, missing.first())
+            val intent = if (target.size > 1) Intent.createChooser(WhatsApp.addIntent(p.id, p.name, null), chooserTitle)
+            else WhatsApp.addIntent(p.id, p.name, target.first())
             launcher.launch(intent)
         } catch (_: ActivityNotFoundException) {
             message = cannotOpen
@@ -149,8 +150,8 @@ fun PackScreen(store: PackStore, id: String, onBack: () -> Unit, onAddSticker: (
                     OutlinedButton(onClick = onAddSticker, enabled = count < StickerPack.MAX_STICKERS, modifier = Modifier.fillMaxWidth()) {
                         Icon(Icons.Filled.Add, null); Text(stringResource(if (count < StickerPack.MAX_STICKERS) R.string.add_sticker else R.string.pack_full))
                     }
-                    Button(onClick = { message = null; addToWhatsApp() }, enabled = count >= StickerPack.MIN_STICKERS && !added, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.add_to_whatsapp))
+                    Button(onClick = { message = null; addToWhatsApp() }, enabled = count >= StickerPack.MIN_STICKERS, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(if (added) R.string.update_in_whatsapp else R.string.add_to_whatsapp))
                     }
                 }
             }

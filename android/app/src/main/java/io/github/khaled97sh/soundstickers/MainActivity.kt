@@ -1,5 +1,6 @@
 package io.github.khaled97sh.soundstickers
 
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -8,6 +9,8 @@ import io.github.khaled97sh.soundstickers.provider.StickerProvider
 import io.github.khaled97sh.soundstickers.ui.App
 
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(Lang.wrap(newBase))
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()

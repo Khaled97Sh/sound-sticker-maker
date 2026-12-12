@@ -1,0 +1,87 @@
+import Foundation
+
+/// Arabic is the default language; English is a setting. Switching is instant, no restart.
+enum L10n {
+    static let key = "lang"
+    static var isFirstRun: Bool { (UserDefaults.standard.string(forKey: key) ?? "").isEmpty }
+    static var code: String {
+        let v = UserDefaults.standard.string(forKey: key) ?? ""
+        return v == "en" ? "en" : "ar"
+    }
+
+    static func t(_ k: String, _ args: CVarArg...) -> String {
+        let table = code == "en" ? en : ar
+        let s = table[k] ?? en[k] ?? k
+        return args.isEmpty ? s : String(format: s, arguments: args)
+    }
+
+    static let ar: [String: String] = [
+        "app_name": "ملصقات بصوت", "packs_title": "حزم ملصقاتي",
+        "empty_home": "اصنع حزمة ملصقات بصوت وأضفها إلى واتساب.\nاضغط + لتبدأ.",
+        "new_pack": "حزمة جديدة", "pack_name": "اسم الحزمة", "publisher": "اسمك",
+        "create": "إنشاء", "cancel": "إلغاء", "ok": "حسنًا", "delete": "حذف", "back": "رجوع",
+        "kind_video": "ملصقات فيديو", "kind_still": "ملصقات ثابتة",
+        "kind_note": "واتساب لا يسمح بالخلط: الحزمة كلها فيديو أو كلها ثابتة.",
+        "stickers_count": "%d من 30 ملصقًا",
+        "need_more": "أضف %d بعد لترسل الحزمة إلى واتساب (3 على الأقل).",
+        "tap_hint": "اضغط على الملصق لتسمعه، واضغط مطولًا لحذفه.",
+        "add_sticker": "إضافة ملصق", "pack_full": "الحزمة ممتلئة (30 ملصقًا).",
+        "add_to_whatsapp": "إضافة إلى واتساب",
+        "no_whatsapp": "واتساب غير مثبت على هذا الآيفون.",
+        "whatsapp_note": "الصوت يحتاج واتساب 2.26.48.23 أو أحدث على الآيفون.",
+        "delete_pack_q": "حذف هذه الحزمة وكل ملصقاتها؟", "delete_sticker_q": "حذف هذا الملصق؟",
+        "settings": "الإعدادات", "language": "اللغة",
+        "video_title": "ملصق فيديو جديد", "editor_title": "ملصق جديد",
+        "step_video": "1. الفيديو", "choose_video": "اختر فيديو",
+        "video_hint": "اسحب الطرفين لتقص الفيديو. واتساب يسمح بحتى 10 ثوانٍ. الصوت يأتي من الفيديو.",
+        "start_frame": "البداية", "end_frame": "النهاية",
+        "selection": "من %.1f إلى %.1f ث (%.1f ث)",
+        "sound_from_video": "إبقاء صوت الفيديو", "video_no_audio": "هذا الفيديو بلا صوت.",
+        "step_image": "1. الصورة", "choose_photo": "صورة", "text_sticker": "نص أو إيموجي",
+        "text_hint": "اكتب كلمة أو إيموجي",
+        "step_sound": "2. الصوت (حتى 10 ثوانٍ)", "choose_audio": "ملف صوت أو فيديو", "remove_sound": "بلا صوت",
+        "play": "تشغيل", "step_emoji": "3. الإيموجي (من 1 إلى 3)", "step_emoji_video": "2. الإيموجي (من 1 إلى 3)",
+        "save": "حفظ الملصق", "saving": "جارٍ الحفظ…",
+        "reading": "جارٍ قراءة الفيديو… %d من %d", "packing": "جارٍ صنع الملصق…",
+        "err_image": "اختر صورة أولًا.", "err_emoji": "اختر إيموجي واحدًا على الأقل.",
+        "err_video": "تعذرت قراءة هذا الفيديو: %@", "err_audio": "تعذرت قراءة هذا الصوت: %@",
+        "err_too_big": "هذا الجزء أثقل من حد ملصق واتساب (500 كيلوبايت). اقصّ جزءًا أقصر.",
+        "err_save": "تعذر حفظ الملصق: %@", "err_check": "لم يجتز الملصق فحص واتساب: %@",
+        "sound_badge": "فيه صوت", "choose_language": "اختر اللغة · Choose language",
+    ]
+
+    static let en: [String: String] = [
+        "app_name": "Sound Stickers", "packs_title": "My sticker packs",
+        "empty_home": "Make a sticker pack with sounds and add it to WhatsApp.\nTap + to start.",
+        "new_pack": "New pack", "pack_name": "Pack name", "publisher": "Your name",
+        "create": "Create", "cancel": "Cancel", "ok": "OK", "delete": "Delete", "back": "Back",
+        "kind_video": "Video stickers", "kind_still": "Still stickers",
+        "kind_note": "WhatsApp does not allow mixing: a pack is all video or all still.",
+        "stickers_count": "%d of 30 stickers",
+        "need_more": "Add %d more to send the pack to WhatsApp (3 at least).",
+        "tap_hint": "Tap a sticker to hear it. Hold it to delete it.",
+        "add_sticker": "Add sticker", "pack_full": "The pack is full (30 stickers).",
+        "add_to_whatsapp": "Add to WhatsApp",
+        "no_whatsapp": "WhatsApp is not installed on this iPhone.",
+        "whatsapp_note": "Sound needs WhatsApp 2.26.48.23 or newer on iPhone.",
+        "delete_pack_q": "Delete this pack and all its stickers?", "delete_sticker_q": "Delete this sticker?",
+        "settings": "Settings", "language": "Language",
+        "video_title": "New video sticker", "editor_title": "New sticker",
+        "step_video": "1. Video", "choose_video": "Choose a video",
+        "video_hint": "Drag the two ends to cut it. WhatsApp allows up to 10 seconds. The sound comes from the video.",
+        "start_frame": "Start", "end_frame": "End",
+        "selection": "%.1f to %.1f s (%.1f s)",
+        "sound_from_video": "Keep the video's sound", "video_no_audio": "This video has no sound.",
+        "step_image": "1. Picture", "choose_photo": "Photo", "text_sticker": "Text or emoji",
+        "text_hint": "Type a word or an emoji",
+        "step_sound": "2. Sound (up to 10 seconds)", "choose_audio": "Audio or video file", "remove_sound": "No sound",
+        "play": "Play", "step_emoji": "3. Emoji (1 to 3)", "step_emoji_video": "2. Emoji (1 to 3)",
+        "save": "Save sticker", "saving": "Saving…",
+        "reading": "Reading the video… %d of %d", "packing": "Making the sticker…",
+        "err_image": "Choose a picture first.", "err_emoji": "Choose at least one emoji.",
+        "err_video": "Could not read this video: %@", "err_audio": "Could not read this sound: %@",
+        "err_too_big": "This part is too heavy for a WhatsApp sticker (500 KB). Cut a shorter part.",
+        "err_save": "Could not save the sticker: %@", "err_check": "The sticker did not pass the WhatsApp check: %@",
+        "sound_badge": "Has sound", "choose_language": "اختر اللغة · Choose language",
+    ]
+}

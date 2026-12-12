@@ -17,6 +17,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.RadioButton
+import androidx.compose.ui.platform.LocalContext
+import io.github.khaled97sh.soundstickers.Lang
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -52,10 +57,18 @@ import kotlinx.coroutines.withContext
 fun HomeScreen(store: PackStore, onOpen: (String) -> Unit) {
     var packs by remember { mutableStateOf<List<StickerPack>?>(null) }
     var creating by rememberSaveable { mutableStateOf(false) }
+    var settings by rememberSaveable { mutableStateOf(false) }
+    val ctx = LocalContext.current
+    var firstRun by remember { mutableStateOf(Lang.saved(ctx) == null) }
     LaunchedEffect(Unit) { packs = withContext(Dispatchers.IO) { store.list() } }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.packs_title)) }) },
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.packs_title)) },
+                actions = { IconButton(onClick = { settings = true }) { Icon(Icons.Filled.Settings, stringResource(R.string.settings)) } },
+            )
+        },
         floatingActionButton = {
             FloatingActionButton(onClick = { creating = true }) { Icon(Icons.Filled.Add, stringResource(R.string.new_pack)) }
         },
@@ -74,6 +87,16 @@ fun HomeScreen(store: PackStore, onOpen: (String) -> Unit) {
                 items(list.orEmpty(), key = { it.id }) { p -> PackCard(store, p) { onOpen(p.id) } }
             }
         }
+    }
+
+    // Shown once, before anything else: the language cannot be skipped.
+    if (firstRun) LanguageDialog(first = true, onDismiss = {}) { lang ->
+        Lang.set(ctx, lang); firstRun = false
+        if (lang != Lang.AR) Lang.activity(ctx)?.recreate()
+    }
+    if (settings) LanguageDialog(first = false, onDismiss = { settings = false }) { lang ->
+        settings = false
+        if (lang != Lang.current(ctx)) { Lang.set(ctx, lang); Lang.activity(ctx)?.recreate() }
     }
 
     if (creating) NewPackDialog(
@@ -123,5 +146,28 @@ private fun NewPackDialog(onDismiss: () -> Unit, onCreate: (String, String, Bool
         },
         confirmButton = { TextButton(onClick = { onCreate(name, publisher, animated) }, enabled = ok) { Text(stringResource(R.string.create)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+/** Language choice. On first launch it is bilingual and cannot be dismissed. */
+@Composable
+private fun LanguageDialog(first: Boolean, onDismiss: () -> Unit, onPick: (String) -> Unit) {
+    val ctx = LocalContext.current
+    var chosen by rememberSaveable { mutableStateOf(Lang.current(ctx)) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(if (first) "اختر اللغة · Choose language" else stringResource(R.string.language)) },
+        text = {
+            Column {
+                listOf(Lang.AR to "العربية", Lang.EN to "English").forEach { (code, label) ->
+                    Row(Modifier.fillMaxWidth().clickable { chosen = code }, verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(chosen == code, { chosen = code })
+                        Text(label, style = MaterialTheme.typography.titleMedium)
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { onPick(chosen) }) { Text(if (first) "OK · موافق" else stringResource(R.string.ok)) } },
+        dismissButton = if (first) null else ({ TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }),
     )
 }

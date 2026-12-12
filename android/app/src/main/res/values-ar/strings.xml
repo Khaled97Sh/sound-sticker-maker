@@ -16,7 +16,7 @@
     <string name="tap_hint">اضغط على الملصق لتسمعه، واضغط مطولًا لحذفه.</string>
     <string name="add_sticker">إضافة ملصق</string>
     <string name="add_to_whatsapp">إضافة إلى واتساب</string>
-    <string name="added_to_whatsapp">موجودة في واتساب ✓ الملصقات الجديدة تصله وحدها.</string>
+    <string name="added_to_whatsapp">موجودة في واتساب ✓ أضفت ملصقات جديدة؟ اضغط تحديث ثم افتح واتساب من جديد.</string>
     <string name="no_whatsapp">واتساب غير مثبت على هذا الهاتف.</string>
     <string name="old_whatsapp">إصدار واتساب عندك أقدم من 2.26.48.10، لذلك سيضيف الملصقات بلا صوت. حدّث واتساب لتسمعها.</string>
     <string name="whatsapp_refused">لم يضف واتساب الحزمة: %1$s</string>
@@ -67,4 +67,7 @@
     <string name="err_video">تعذرت قراءة هذا الفيديو: %1$s</string>
     <string name="err_too_big">هذا الجزء أثقل من حد ملصق واتساب (500 كيلوبايت). اقصّ جزءًا أقصر.</string>
     <string name="err_sticker_check">لم يجتز الملصق فحص واتساب: %1$s</string>
+    <string name="settings">الإعدادات</string>
+    <string name="language">اللغة</string>
+    <string name="update_in_whatsapp">تحديث في واتساب</string>
 </resources>
