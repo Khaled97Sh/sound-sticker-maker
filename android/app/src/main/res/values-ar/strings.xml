@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ملصقات بصوت</string>
+    <string name="app_name">صانع الستيكرات الصوتية</string>
     <string name="packs_title">حزم ملصقاتي</string>
     <string name="empty_home">اصنع حزمة ملصقات بصوت وأضفها إلى واتساب.\nاضغط + لتبدأ.</string>
     <string name="new_pack">حزمة جديدة</string>

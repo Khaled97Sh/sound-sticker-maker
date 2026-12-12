@@ -16,7 +16,7 @@ enum L10n {
     }
 
     static let ar: [String: String] = [
-        "app_name": "ملصقات بصوت", "packs_title": "حزم ملصقاتي",
+        "app_name": "صانع الستيكرات الصوتية", "packs_title": "حزم ملصقاتي",
         "empty_home": "اصنع حزمة ملصقات بصوت وأضفها إلى واتساب.\nاضغط + لتبدأ.",
         "new_pack": "حزمة جديدة", "pack_name": "اسم الحزمة", "publisher": "اسمك",
         "create": "إنشاء", "cancel": "إلغاء", "ok": "حسنًا", "delete": "حذف", "back": "رجوع",
