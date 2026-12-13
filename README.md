@@ -4,7 +4,13 @@ Apps that make **WhatsApp stickers with sound**: pick a video, cut up to 10 seco
 
 WhatsApp supports sounds in third-party sticker packs from Android **2.26.48.10** and iOS **2.26.48.23**. These apps build the packs the official way, with our own code, written from WhatsApp's [sticker documentation](https://github.com/WhatsApp/stickers).
 
-![Android screens: home, pack, video editor, settings](docs/screenshots/overview.png)
+**English**
+
+![Android screens in English: home, pack, video editor, settings](docs/screenshots/overview-en.png)
+
+**العربية**
+
+![Android screens in Arabic: home, pack, video editor, settings](docs/screenshots/overview-ar.png)
 
 <sub>Screenshots use computer-generated demo clips and tones, not real videos. Left to right: pack list, a pack with sound stickers, the video cutter, settings.</sub>
 
