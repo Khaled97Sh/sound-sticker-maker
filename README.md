@@ -104,13 +104,6 @@ docs/           design notes and screenshots
 
 Videos, sounds and packs stay on your phone. The apps have no network code and no analytics. The only permission is the microphone on Android, used only when you record a sound.
 
-## Troubleshooting
-
-- **"Sticker no longer available" on an iPhone:** the pack was added from an Android phone. Add it with the iOS app instead.
-- **Stickers arrive without sound on iOS:** update WhatsApp to 2.26.48.23 or newer, then add the pack again.
-- **WhatsApp rejects the pack:** one invalid sticker or sound makes WhatsApp refuse the whole pack. Check the sound is under 10 s and 1 MB and the pack has 3 or more stickers.
-- **Add button says "Update in WhatsApp":** that is normal after the pack was added once; press it to send new stickers.
-
 ## Developer
 
 **Khaled Shoushara** · [k.shoushara@gmail.com](mailto:k.shoushara@gmail.com)
