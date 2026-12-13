@@ -65,7 +65,7 @@
     <string name="extracting">جارٍ قراءة الفيديو… %1$d من %2$d</string>
     <string name="packing">جارٍ صنع الملصق…</string>
     <string name="err_video">تعذرت قراءة هذا الفيديو: %1$s</string>
-    <string name="err_too_big">هذا الجزء أثقل من حد ملصق واتساب (500 كيلوبايت). اقصّ جزءًا أقصر.</string>
+    <string name="err_too_big">هذا الجزء أثقل من حد ملصق واتساب (500 كيلوبايت). قص جزءًا أقصر.</string>
     <string name="err_sticker_check">لم يجتز الملصق فحص واتساب: %1$s</string>
     <string name="settings">الإعدادات</string>
     <string name="language">اللغة</string>
@@ -82,7 +82,7 @@
     <string name="off_label">متوقف</string>
     <string name="emoji_count">تم اختيار %1$d من 3</string>
     <string name="version_x">الإصدار %1$s</string>
-    <string name="about_desc">اصنع ملصقات واتساب بصوت: اقصّ فيديو، احتفظ بصوته، وأرسل الحزمة إلى واتساب.</string>
+    <string name="about_desc">اصنع ملصقات واتساب بصوت: قص فيديو، احتفظ بصوته، وأرسل الحزمة إلى واتساب.</string>
     <string name="developer">المطوّر</string>
     <string name="contact">تواصل معي</string>
     <string name="open_source">مفتوح المصدر</string>
