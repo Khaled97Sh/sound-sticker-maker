@@ -27,38 +27,42 @@ struct StillEditorView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 16) {
-                Section(title: tr("step_image")) {
-                    ZStack {
-                        Color(white: 0.7)
-                        if let image { Image(decorative: image, scale: 1).resizable().scaledToFit() } else { Image(systemName: "photo").font(.largeTitle).foregroundStyle(.white) }
-                    }.frame(width: 180, height: 180).clipShape(RoundedRectangle(cornerRadius: 16)).frame(maxWidth: .infinity)
-                    HStack {
-                        PhotosPicker(selection: $photo, matching: .images) { Label(tr("choose_photo"), systemImage: "photo").frame(maxWidth: .infinity) }.buttonStyle(.bordered)
-                        Button { textDialog = true } label: { Label(tr("text_sticker"), systemImage: "textformat").frame(maxWidth: .infinity) }.buttonStyle(.bordered)
+            VStack(spacing: Theme.Space.lg) {
+                StepCard(step: 1, title: tr("title_image"), done: image != nil) {
+                    CheckerBox {
+                        if let image { Image(decorative: image, scale: 1).resizable().scaledToFit().padding(Theme.Space.sm) }
+                        else { Image(systemName: "photo").font(.largeTitle).foregroundStyle(Theme.outline) }
+                    }.frame(width: 200, height: 200).frame(maxWidth: .infinity)
+                    HStack(spacing: Theme.Space.sm) {
+                        PhotosPicker(selection: $photo, matching: .images) { Label(tr("choose_photo"), systemImage: "photo") }.buttonStyle(.brandOutline)
+                        Button { textDialog = true } label: { Label(tr("text_sticker"), systemImage: "textformat") }.buttonStyle(.brandOutline)
                     }
                 }
-                Section(title: tr("step_sound")) {
-                    Button { importing = true } label: { Label(tr("choose_audio"), systemImage: "waveform").frame(maxWidth: .infinity) }.buttonStyle(.bordered)
+                StepCard(step: 2, title: tr("title_sound"), done: !audio.isEmpty) {
+                    Button { importing = true } label: { Label(tr("choose_audio"), systemImage: "waveform") }.buttonStyle(.brandOutline)
                     if !audio.isEmpty {
                         CutSliders(totalMs: totalMs, startMs: $startMs, endMs: $endMs)
-                        HStack {
-                            Button { play() } label: { Label(tr("play"), systemImage: "play.fill") }.buttonStyle(.bordered)
-                            Button(role: .destructive) { player.stop(); audio = [] } label: { Label(tr("remove_sound"), systemImage: "speaker.slash") }.buttonStyle(.bordered)
+                        HStack(spacing: Theme.Space.sm) {
+                            Button { play() } label: { Label(tr("play"), systemImage: "play.fill") }.buttonStyle(.brandTonal)
+                            Button(role: .destructive) { player.stop(); audio = [] } label: { Label(tr("remove_sound"), systemImage: "speaker.slash") }.buttonStyle(.brandOutline)
                         }
                     }
                 }
-                Section(title: tr("step_emoji")) { EmojiPicker(chosen: $emojis) }
-            }.padding(16)
+                StepCard(step: 3, title: tr("title_emoji"), done: !emojis.isEmpty) { EmojiPicker(chosen: $emojis) }
+            }.padding(Theme.Space.lg)
         }
-        .navigationTitle(tr("editor_title")).navigationBarTitleDisplayMode(.inline)
+        .screenBackground()
+        .navigationTitle(tr("editor_title")).navigationBarTitleDisplayMode(.inline).brandNavBar()
         .safeAreaInset(edge: .bottom) {
-            VStack(spacing: 8) {
-                if let error { Text(error).foregroundStyle(.red).font(.footnote).frame(maxWidth: .infinity, alignment: .leading) }
+            VStack(spacing: Theme.Space.md) {
+                if let error { StatusBanner(tone: .error, text: error) }
+                if busy { ProgressPanel(text: tr("saving"), fraction: nil) }
                 Button { Task { await save() } } label: {
-                    HStack { if busy { ProgressView() }; Text(busy ? tr("saving") : tr("save")) }.frame(maxWidth: .infinity)
-                }.buttonStyle(.borderedProminent).disabled(busy)
-            }.padding(16).background(.bar)
+                    HStack { if busy { ProgressView().tint(Theme.onCta) } else { Image(systemName: "checkmark") }; Text(busy ? tr("saving") : tr("save")) }
+                }.buttonStyle(.brandPrimary).disabled(busy)
+            }
+            .padding(Theme.Space.lg)
+            .barBackground()
         }
         .onChange(of: photo) { _, new in
             guard let new else { return }

@@ -36,5 +36,6 @@ targets:
         CFBundleDisplayName: Sound Stickers
         CFBundleLocalizations: [en, ar]
         CFBundleDevelopmentRegion: en
-        UILaunchScreen: {}
+        UILaunchScreen:
+          UIColorName: LaunchBackground
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]

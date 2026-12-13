@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -58,6 +59,15 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material.icons.automirrored.filled.VolumeOff
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Surface
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
 import io.github.khaled97sh.soundstickers.R
 import io.github.khaled97sh.soundstickers.audio.AudioCodec
@@ -174,100 +184,89 @@ fun VideoEditorScreen(store: PackStore, packId: String, onDone: () -> Unit) {
         }
     }
 
+    val seconds = stringResource(R.string.seconds_short)
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.video_title)) },
-                navigationIcon = { IconButton(onClick = { Speaker.stop(); onDone() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) } },
-            )
+            BrandTopBar(stringResource(R.string.video_title), { Speaker.stop(); onDone() })
         },
         bottomBar = {
-            Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                status?.let {
-                    Text(it)
-                    if (total > 0 && progress in 1 until total) LinearProgressIndicator(progress = { progress / total.toFloat() }, Modifier.fillMaxWidth())
-                }
-                Button(onClick = { save() }, enabled = !busy && uri != null, modifier = Modifier.fillMaxWidth()) {
-                    if (busy) { CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp); Text("  " + stringResource(R.string.saving)) }
-                    else Text(stringResource(R.string.save))
+            Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 8.dp) {
+                Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(Space.lg), verticalArrangement = Arrangement.spacedBy(Space.md)) {
+                    error?.let { StatusBanner(Tone.Error, it) }
+                    val st = status
+                    if (busy && st != null) ProgressPanel(st, if (total > 0 && st != packing) progress / total.toFloat() else null)
+                    PrimaryButton(
+                        stringResource(if (busy) R.string.saving else R.string.save), { save() },
+                        enabled = !busy && uri != null, busy = busy,
+                        icon = if (busy) null else Icons.Filled.Check,
+                    )
                 }
             }
         },
     ) { pad ->
         Column(
-            Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(Space.lg),
+            verticalArrangement = Arrangement.spacedBy(Space.lg),
         ) {
-            Section(stringResource(R.string.step_video)) {
-                OutlinedButton(
-                    onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) },
-                    enabled = !busy, modifier = Modifier.fillMaxWidth(),
-                ) { Icon(Icons.Filled.VideoLibrary, null); Text(" " + stringResource(R.string.choose_video)) }
+            // Step 1: choose the video.
+            StepCard(1, stringResource(R.string.title_video), done = uri != null) {
+                val pick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) }
+                if (uri == null) {
+                    DashedAction(stringResource(R.string.choose_video), Icons.Filled.VideoLibrary, pick, enabled = !busy)
+                    Text(stringResource(R.string.video_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else {
+                    OutlineAction(stringResource(R.string.replace_video), pick, Modifier.fillMaxWidth(), enabled = !busy, icon = Icons.Filled.VideoLibrary)
+                }
+            }
 
+            // Step 2: cut it and decide about the sound.
+            StepCard(2, stringResource(R.string.title_cut), done = false, enabled = uri != null) {
                 if (uri != null) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Frame(stringResource(R.string.start_frame), startPic, Modifier.weight(1f))
-                        Frame(stringResource(R.string.end_frame), endPic, Modifier.weight(1f))
+                    // Live looping preview of exactly the selected part, square-cropped like the sticker.
+                    val u = uri!!
+                    Box(Modifier.align(Alignment.CenterHorizontally).widthIn(max = 260.dp).fillMaxWidth().aspectRatio(1f)) {
+                        CheckerBox(Modifier.fillMaxSize()) {
+                            LoopPreview(u, start, end, keepSound && hasAudio, Modifier.fillMaxSize())
+                        }
                     }
-                    RangeSlider(
-                        value = start..end,
-                        valueRange = 0f..duration,
-                        enabled = !busy,
-                        onValueChange = { r ->
-                            var a = r.start; var b = r.endInclusive
-                            val movedStart = a != start
-                            val maxLen = AnimatedWebp.MAX_MS.toFloat()
-                            if (b - a > maxLen) { if (movedStart) b = a + maxLen else a = b - maxLen }
-                            val minLen = StickerVideo.MIN_MS.toFloat()
-                            if (b - a < minLen) { if (movedStart) a = (b - minLen).coerceAtLeast(0f) else b = (a + minLen).coerceAtMost(duration) }
-                            start = a; end = b
-                        },
-                        onValueChangeFinished = { refreshPictures() },
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            TimeChip(stringResource(R.string.start_frame) + " " + seconds.format(start / 1000))
+                            TimeChip(stringResource(R.string.end_frame) + " " + seconds.format(end / 1000))
+                        }
+                    }
+                    CutRange(
+                        start, end, duration, AnimatedWebp.MAX_MS.toFloat(), StickerVideo.MIN_MS.toFloat(),
+                        onChange = { a, b -> start = a; end = b }, enabled = !busy, onFinished = { refreshPictures() },
                     )
-                    Text(stringResource(R.string.selection, start / 1000, end / 1000, (end - start) / 1000))
-                    Text(stringResource(R.string.video_hint), style = MaterialTheme.typography.bodySmall)
-                    if (tooLong) Text(stringResource(R.string.video_long), style = MaterialTheme.typography.bodySmall)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
+                        Text(stringResource(R.string.selection, start / 1000, end / 1000, (end - start) / 1000), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                        TimeChip(seconds.format((end - start) / 1000), emphasized = true)
+                    }
+                    Text(stringResource(R.string.video_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (tooLong) Text(stringResource(R.string.video_long), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
                     if (hasAudio) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(stringResource(R.string.sound_from_video), Modifier.weight(1f))
-                            IconButton(
-                                onClick = {
-                                    val c = audio ?: return@IconButton
-                                    val a = start.toLong(); val b = end.toLong()
-                                    scope.launch { Speaker.play(withContext(Dispatchers.Default) { Pcm.prepare(c, a, b) }) }
-                                },
-                                enabled = keepSound,
-                            ) { Icon(Icons.Filled.PlayArrow, stringResource(R.string.play)) }
+                        Row(
+                            Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(MaterialTheme.brand.tile).padding(start = Space.md, end = Space.sm, top = Space.xs, bottom = Space.xs),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(if (keepSound) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff, null, tint = if (keepSound) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline)
+                            Column(Modifier.weight(1f).padding(horizontal = Space.md)) {
+                                Text(stringResource(R.string.sound_from_video), style = MaterialTheme.typography.titleSmall)
+                                Text(stringResource(if (keepSound) R.string.on_label else R.string.off_label), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
                             Switch(keepSound, { keepSound = it; if (!it) Speaker.stop() })
                         }
-                    } else Text(stringResource(R.string.video_no_audio), style = MaterialTheme.typography.bodySmall)
+                    } else StatusBanner(Tone.Info, stringResource(R.string.video_no_audio))
                 }
             }
 
-            Section(stringResource(R.string.step_emoji)) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    EMOJIS.forEach { e ->
-                        val on = e in emojis
-                        FilterChip(
-                            selected = on,
-                            onClick = { emojis = if (on) emojis - e else if (emojis.size < 3) emojis + e else emojis },
-                            label = { Text(e, fontSize = 20.sp) },
-                        )
-                    }
-                }
+            // Step 3: emoji.
+            StepCard(3, stringResource(R.string.title_emoji), done = emojis.isNotEmpty()) {
+                EmojiPicker(emojis) { emojis = it }
             }
         }
-    }
-}
-
-@Composable
-private fun Frame(label: String, pic: Bitmap?, modifier: Modifier) {
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(12.dp)).background(Color(0xFF444444))) {
-            pic?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize()) }
-        }
-        Text(label, style = MaterialTheme.typography.bodySmall)
     }
 }

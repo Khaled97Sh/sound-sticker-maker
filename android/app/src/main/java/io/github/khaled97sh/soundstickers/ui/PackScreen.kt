@@ -13,6 +13,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,6 +28,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
@@ -51,6 +59,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
@@ -128,69 +137,85 @@ fun PackScreen(store: PackStore, id: String, onBack: () -> Unit, onAddSticker: (
         }
     }
 
+    val installedWa = WhatsApp.installed(ctx).isNotEmpty()
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
-                title = { Text(p.name) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) } },
-                actions = { IconButton(onClick = { askDeletePack = true }) { Icon(Icons.Filled.Delete, stringResource(R.string.delete)) } },
-            )
+            BrandTopBar(p.name, onBack) {
+                if (p.stickers.size < StickerPack.MAX_STICKERS) IconButton(onClick = onAddSticker) { Icon(Icons.Filled.Add, stringResource(R.string.add_sticker), tint = Color.White) }
+                IconButton(onClick = { askDeletePack = true }) { Icon(Icons.Filled.Delete, stringResource(R.string.delete), tint = Color.White) }
+            }
         },
         bottomBar = {
-            Surface(tonalElevation = 3.dp) {
-                Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Surface(color = MaterialTheme.colorScheme.surface, tonalElevation = 0.dp, shadowElevation = 8.dp) {
+                Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(Space.lg), verticalArrangement = Arrangement.spacedBy(Space.md)) {
                     val count = p.stickers.size
                     val hasSound = p.stickers.any { it.sound != null }
+                    val msg = message
                     when {
-                        message != null -> Text(message!!, color = MaterialTheme.colorScheme.error)
-                        count < StickerPack.MIN_STICKERS -> Text(stringResource(R.string.need_more, StickerPack.MIN_STICKERS - count))
-                        added -> Text(stringResource(R.string.added_to_whatsapp), color = MaterialTheme.colorScheme.primary)
-                        hasSound && WhatsApp.installed(ctx).isNotEmpty() && !WhatsApp.supportsSound(ctx) -> Text(stringResource(R.string.old_whatsapp))
+                        msg != null -> StatusBanner(Tone.Error, msg)
+                        count < StickerPack.MIN_STICKERS -> StatusBanner(Tone.Info, stringResource(R.string.need_more, StickerPack.MIN_STICKERS - count))
+                        added -> StatusBanner(Tone.Success, stringResource(R.string.added_to_whatsapp))
+                        hasSound && installedWa && !WhatsApp.supportsSound(ctx) -> StatusBanner(Tone.Warning, stringResource(R.string.old_whatsapp))
                     }
-                    OutlinedButton(onClick = onAddSticker, enabled = count < StickerPack.MAX_STICKERS, modifier = Modifier.fillMaxWidth()) {
-                        Icon(Icons.Filled.Add, null); Text(stringResource(if (count < StickerPack.MAX_STICKERS) R.string.add_sticker else R.string.pack_full))
-                    }
-                    Button(onClick = { message = null; addToWhatsApp() }, enabled = count >= StickerPack.MIN_STICKERS, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(if (added) R.string.update_in_whatsapp else R.string.add_to_whatsapp))
+                    val ready = count >= StickerPack.MIN_STICKERS
+                    val addLabel = stringResource(if (count < StickerPack.MAX_STICKERS) R.string.add_sticker else R.string.pack_full)
+                    val waLabel = stringResource(if (added) R.string.update_in_whatsapp else R.string.add_to_whatsapp)
+                    if (ready) {
+                        PrimaryButton(waLabel, { message = null; addToWhatsApp() }, icon = Icons.AutoMirrored.Filled.Send)
+                        if (count >= StickerPack.MAX_STICKERS) StatusBanner(Tone.Info, stringResource(R.string.pack_full))
+                    } else {
+                        PrimaryButton(addLabel, onAddSticker, icon = Icons.Filled.Add)
+                        OutlineAction(waLabel, {}, Modifier.fillMaxWidth(), enabled = false, icon = Icons.AutoMirrored.Filled.Send)
                     }
                 }
             }
         },
     ) { pad ->
-        Column(Modifier.fillMaxSize().padding(pad)) {
-            Text(
-                stringResource(R.string.stickers_count, p.stickers.size) + " · " + stringResource(R.string.tap_hint),
-                Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                style = MaterialTheme.typography.bodySmall,
-            )
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(3),
-                contentPadding = PaddingValues(12.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                items(p.stickers, key = { it.image }) { s ->
-                    Box(
-                        Modifier.aspectRatio(1f).clip(RoundedCornerShape(12.dp))
-                            .background(MaterialTheme.colorScheme.surfaceVariant)
-                            .combinedClickable(
-                                onClick = {
-                                    restarts.value = restarts.value + (s.image to (restarts.value[s.image] ?: 0) + 1)
-                                    s.sound?.let { play(store.file(p.id, it)) }
-                                },
-                                onLongClick = { askDeleteSticker = s },
-                            ),
-                    ) {
-                        if (p.animated) AnimatedFileImage(store.file(p.id, s.image), s.image, restarts.value[s.image] ?: 0, Modifier.fillMaxSize().padding(6.dp))
-                        else FileImage(store.file(p.id, s.image), s.image, Modifier.fillMaxSize().padding(6.dp))
-                        if (s.sound != null) Icon(
-                            Icons.AutoMirrored.Filled.VolumeUp, stringResource(R.string.sound_badge),
-                            Modifier.align(Alignment.BottomEnd).padding(4.dp).size(22.dp)
-                                .background(MaterialTheme.colorScheme.primary, CircleShape).padding(3.dp),
-                            tint = MaterialTheme.colorScheme.onPrimary,
-                        )
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(3),
+            modifier = Modifier.fillMaxSize().padding(pad),
+            contentPadding = PaddingValues(Space.lg),
+            horizontalArrangement = Arrangement.spacedBy(Space.md),
+            verticalArrangement = Arrangement.spacedBy(Space.md),
+        ) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Column(verticalArrangement = Arrangement.spacedBy(Space.sm), modifier = Modifier.padding(bottom = Space.xs)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.stickers_count, p.stickers.size), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                        if (p.stickers.any { it.sound != null }) SoundBadge(size = 22.dp)
                     }
+                    LinearProgressIndicator(
+                        progress = { p.stickers.size / StickerPack.MAX_STICKERS.toFloat() },
+                        modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
+                        color = MaterialTheme.colorScheme.primary, trackColor = MaterialTheme.colorScheme.outlineVariant, drawStopIndicator = {},
+                    )
+                    Text(stringResource(R.string.tap_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
+            }
+            items(p.stickers, key = { it.image }) { s ->
+                Box(
+                    Modifier.aspectRatio(1f).clip(MaterialTheme.shapes.medium)
+                        .background(MaterialTheme.brand.tile)
+                        .combinedClickable(
+                            onClick = {
+                                restarts.value = restarts.value + (s.image to (restarts.value[s.image] ?: 0) + 1)
+                                s.sound?.let { play(store.file(p.id, it)) }
+                            },
+                            onLongClick = { askDeleteSticker = s },
+                        ),
+                ) {
+                    if (p.animated) AnimatedFileImage(store.file(p.id, s.image), s.image, restarts.value[s.image] ?: 0, Modifier.fillMaxSize().padding(8.dp))
+                    else FileImage(store.file(p.id, s.image), s.image, Modifier.fillMaxSize().padding(8.dp))
+                    if (s.sound != null) SoundBadge(Modifier.align(Alignment.BottomEnd).padding(6.dp), size = 24.dp)
+                }
+            }
+            if (p.stickers.size < StickerPack.MAX_STICKERS) item(key = "add") {
+                val c = MaterialTheme.colorScheme.primary
+                Box(
+                    Modifier.aspectRatio(1f).clip(MaterialTheme.shapes.medium).clickable(onClick = onAddSticker).dashedBorder(c, 16.dp),
+                    contentAlignment = Alignment.Center,
+                ) { Icon(Icons.Filled.Add, stringResource(R.string.add_sticker), Modifier.size(32.dp), tint = c) }
             }
         }
     }

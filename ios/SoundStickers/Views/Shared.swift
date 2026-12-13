@@ -7,38 +7,33 @@ func tr(_ k: String, _ args: CVarArg...) -> String {
     args.isEmpty ? L10n.t(k) : String(format: L10n.t(k), arguments: args)
 }
 
-struct Section<Content: View>: View {
-    let title: String
-    @ViewBuilder var content: Content
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(title).font(.headline)
-            content
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16))
-    }
-}
-
+/// Emoji choice (1 to 3). Every cell is a 52 pt target.
 struct EmojiPicker: View {
     @Binding var chosen: [String]
     var body: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 6), spacing: 8) {
-            ForEach(emojiChoices, id: \.self) { e in
-                let on = chosen.contains(e)
-                Text(e).font(.title2).frame(maxWidth: .infinity, minHeight: 44)
-                    .background(on ? Color.accentColor.opacity(0.25) : Color.clear, in: RoundedRectangle(cornerRadius: 10))
-                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(on ? Color.accentColor : Color.secondary.opacity(0.3)))
-                    .onTapGesture {
+        VStack(alignment: .leading, spacing: Theme.Space.sm) {
+            Text(chosen.isEmpty ? tr("err_emoji") : tr("emoji_count", chosen.count))
+                .font(.brandCaption).foregroundStyle(Theme.textSecondary)
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Theme.Space.sm), count: 4), spacing: Theme.Space.sm) {
+                ForEach(emojiChoices, id: \.self) { e in
+                    let on = chosen.contains(e)
+                    Button {
                         if on { chosen.removeAll { $0 == e } } else if chosen.count < 3 { chosen.append(e) }
+                    } label: {
+                        Text(e).font(.title).frame(maxWidth: .infinity, minHeight: 56)
+                            .background(on ? Theme.primaryContainer : Theme.surface, in: RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous).stroke(on ? Theme.primary : Theme.outlineVariant, lineWidth: on ? 2 : 1))
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(on ? .isSelected : [])
+                }
             }
         }
     }
 }
 
-/// Two sliders that choose a part of a sound or video, at most 10 seconds and at least half a second.
+/// Two-handle cut control. Time runs left to right in every language (like a video timeline),
+/// so it is forced to LTR even in Arabic. At most 10 seconds, at least half a second.
 struct CutSliders: View {
     let totalMs: Int
     @Binding var startMs: Int
@@ -46,21 +41,76 @@ struct CutSliders: View {
     var onEnd: () -> Void = {}
     static let maxMs = 10_000, minMs = 500
 
+    private func setStart(_ v: Int) {
+        startMs = v
+        if endMs - startMs > Self.maxMs { endMs = startMs + Self.maxMs }
+        if endMs - startMs < Self.minMs { endMs = min(totalMs, startMs + Self.minMs); startMs = max(0, endMs - Self.minMs) }
+    }
+    private func setEnd(_ v: Int) {
+        endMs = v
+        if endMs - startMs > Self.maxMs { startMs = endMs - Self.maxMs }
+        if endMs - startMs < Self.minMs { startMs = max(0, endMs - Self.minMs); endMs = min(totalMs, startMs + Self.minMs) }
+    }
+
     var body: some View {
-        VStack(spacing: 4) {
-            Slider(value: Binding(get: { Double(startMs) }, set: { v in
-                startMs = Int(v)
-                if endMs - startMs > Self.maxMs { endMs = startMs + Self.maxMs }
-                if endMs - startMs < Self.minMs { endMs = min(totalMs, startMs + Self.minMs); startMs = max(0, endMs - Self.minMs) }
-            }), in: 0...Double(max(totalMs, 1)), onEditingChanged: { if !$0 { onEnd() } })
-            Slider(value: Binding(get: { Double(endMs) }, set: { v in
-                endMs = Int(v)
-                if endMs - startMs > Self.maxMs { startMs = endMs - Self.maxMs }
-                if endMs - startMs < Self.minMs { startMs = max(0, endMs - Self.minMs); endMs = min(totalMs, startMs + Self.minMs) }
-            }), in: 0...Double(max(totalMs, 1)), onEditingChanged: { if !$0 { onEnd() } })
-            Text(tr("selection", Double(startMs) / 1000, Double(endMs) / 1000, Double(endMs - startMs) / 1000))
-                .font(.subheadline).frame(maxWidth: .infinity, alignment: .leading)
+        VStack(spacing: Theme.Space.sm) {
+            RangeBar(totalMs: max(totalMs, 1), startMs: startMs, endMs: endMs, setStart: setStart, setEnd: setEnd, onEnd: onEnd)
+                .frame(height: 48)
+                .environment(\.layoutDirection, .leftToRight)
+            HStack {
+                Text(tr("selection", Double(startMs) / 1000, Double(endMs) / 1000, Double(endMs - startMs) / 1000))
+                    .font(.subheadline).foregroundStyle(Theme.text)
+                Spacer()
+                TimeChip(text: tr("seconds_short", Double(endMs - startMs) / 1000), emphasized: true)
+            }
         }
+    }
+}
+
+private struct RangeBar: View {
+    let totalMs: Int
+    let startMs: Int
+    let endMs: Int
+    let setStart: (Int) -> Void
+    let setEnd: (Int) -> Void
+    let onEnd: () -> Void
+    private let handleW: CGFloat = 18
+
+    var body: some View {
+        GeometryReader { geo in
+            let usable = max(geo.size.width - handleW, 1)
+            let x0 = handleW / 2 + usable * CGFloat(startMs) / CGFloat(totalMs)
+            let x1 = handleW / 2 + usable * CGFloat(endMs) / CGFloat(totalMs)
+            ZStack(alignment: .leading) {
+                Capsule().fill(Theme.outlineVariant).frame(height: 10).padding(.horizontal, handleW / 2)
+                Capsule().fill(Theme.primary).frame(width: max(x1 - x0, 0), height: 10).offset(x: x0)
+                handle(at: x0) { x in setStart(ms(for: x, usable: usable)) }
+                    .accessibilityLabel(tr("start_frame"))
+                    .accessibilityValue(tr("seconds_short", Double(startMs) / 1000))
+                    .accessibilityAdjustableAction { d in setStart(startMs + (d == .increment ? 100 : -100)); onEnd() }
+                handle(at: x1) { x in setEnd(ms(for: x, usable: usable)) }
+                    .accessibilityLabel(tr("end_frame"))
+                    .accessibilityValue(tr("seconds_short", Double(endMs) / 1000))
+                    .accessibilityAdjustableAction { d in setEnd(endMs + (d == .increment ? 100 : -100)); onEnd() }
+            }
+            .coordinateSpace(name: "cut")
+        }
+    }
+
+    private func ms(for x: CGFloat, usable: CGFloat) -> Int {
+        let f = min(max((x - handleW / 2) / usable, 0), 1)
+        return Int(f * CGFloat(totalMs))
+    }
+
+    private func handle(at x: CGFloat, drag: @escaping (CGFloat) -> Void) -> some View {
+        RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Theme.primary)
+            .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(Theme.surface, lineWidth: 2))
+            .frame(width: handleW, height: 40)
+            .contentShape(Rectangle().inset(by: -14))
+            .position(x: x, y: 24)
+            .gesture(DragGesture(minimumDistance: 0, coordinateSpace: .named("cut"))
+                .onChanged { drag($0.location.x) }
+                .onEnded { _ in onEnd() })
     }
 }
 
@@ -85,15 +135,26 @@ struct LanguageSheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            VStack(spacing: Theme.Space.sm) {
                 ForEach([("ar", "العربية"), ("en", "English")], id: \.0) { code, label in
                     Button { chosen = code } label: {
-                        HStack { Text(label).foregroundStyle(.primary); Spacer(); if chosen == code { Image(systemName: "checkmark").foregroundStyle(Color.accentColor) } }
-                    }
+                        HStack {
+                            Text(label).font(.brandTitle).foregroundStyle(Theme.text)
+                            Spacer()
+                            Image(systemName: chosen == code ? "checkmark.circle.fill" : "circle").foregroundStyle(chosen == code ? Theme.primary : Theme.outline)
+                        }
+                        .padding(Theme.Space.lg).frame(minHeight: 56)
+                        .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous).stroke(chosen == code ? Theme.primary : Theme.outlineVariant, lineWidth: chosen == code ? 2 : 1))
+                    }.buttonStyle(.plain)
                 }
+                Spacer()
             }
+            .padding(Theme.Space.lg)
+            .screenBackground()
             .navigationTitle(first ? "اختر اللغة · Choose language" : tr("language"))
             .navigationBarTitleDisplayMode(.inline)
+            .brandNavBar()
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button(first ? "OK · موافق" : tr("ok")) { lang = chosen; done() } }
                 if !first { ToolbarItem(placement: .cancellationAction) { Button(tr("cancel")) { done() } } }
@@ -136,3 +197,4 @@ struct AnimatedWebPView: View {
         return 0
     }
 }
+

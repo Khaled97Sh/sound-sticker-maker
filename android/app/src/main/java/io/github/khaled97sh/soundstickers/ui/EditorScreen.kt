@@ -76,6 +76,13 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Surface
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.foundation.layout.height
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import io.github.khaled97sh.soundstickers.R
@@ -188,107 +195,88 @@ fun EditorScreen(store: PackStore, packId: String, onDone: () -> Unit) {
         }
     }
 
+    val seconds = stringResource(R.string.seconds_short)
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.editor_title)) },
-                navigationIcon = { IconButton(onClick = { recording = false; Speaker.stop(); onDone() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) } },
-            )
+            BrandTopBar(stringResource(R.string.editor_title), { recording = false; Speaker.stop(); onDone() })
         },
         bottomBar = {
-            Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(16.dp)) {
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(bottom = 8.dp)) }
-                Button(onClick = { save() }, enabled = !busy && !recording, modifier = Modifier.fillMaxWidth()) {
-                    if (busy) { CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp); Text("  " + stringResource(R.string.saving)) }
-                    else Text(stringResource(R.string.save))
+            Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 8.dp) {
+                Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(Space.lg), verticalArrangement = Arrangement.spacedBy(Space.md)) {
+                    error?.let { StatusBanner(Tone.Error, it) }
+                    if (busy) ProgressPanel(stringResource(R.string.saving), null)
+                    PrimaryButton(
+                        stringResource(if (busy) R.string.saving else R.string.save), { save() },
+                        enabled = !busy && !recording, busy = busy, icon = if (busy) null else Icons.Filled.Check,
+                    )
                 }
             }
         },
     ) { pad ->
         Column(
-            Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(Space.lg),
+            verticalArrangement = Arrangement.spacedBy(Space.lg),
         ) {
             // 1. Picture
-            Section(stringResource(R.string.step_image)) {
-                Box(
-                    Modifier.size(180.dp).align(Alignment.CenterHorizontally).clip(RoundedCornerShape(16.dp))
-                        .background(Color(0xFFB0B0B8)).border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    image?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize()) }
-                        ?: Icon(Icons.Filled.Image, null, Modifier.size(48.dp), tint = Color.White)
+            StepCard(1, stringResource(R.string.title_image), done = image != null) {
+                CheckerBox(Modifier.size(200.dp).align(Alignment.CenterHorizontally)) {
+                    image?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize().padding(Space.sm)) }
+                        ?: Icon(Icons.Filled.Image, null, Modifier.size(48.dp), tint = MaterialTheme.colorScheme.outline)
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, Modifier.weight(1f)) {
-                        Icon(Icons.Filled.Image, null); Text(" " + stringResource(R.string.choose_photo))
-                    }
-                    OutlinedButton(onClick = { textDialog = true }, Modifier.weight(1f)) {
-                        Icon(Icons.Filled.TextFields, null); Text(" " + stringResource(R.string.text_sticker))
-                    }
+                Row(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
+                    OutlineAction(stringResource(R.string.choose_photo), { photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, Modifier.weight(1f), icon = Icons.Filled.Image)
+                    OutlineAction(stringResource(R.string.text_sticker), { textDialog = true }, Modifier.weight(1f), icon = Icons.Filled.TextFields)
                 }
             }
 
-            // 2. Sound
-            Section(stringResource(R.string.step_sound)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // 2. Sound (optional)
+            StepCard(2, stringResource(R.string.title_sound), done = clip != null) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
                     if (recording) {
-                        Button(onClick = { recording = false }, Modifier.weight(1f)) { Icon(Icons.Filled.Stop, null); Text(" " + stringResource(R.string.stop)) }
+                        PrimaryButton(stringResource(R.string.stop), { recording = false }, Modifier.weight(1f), icon = Icons.Filled.Stop)
                     } else {
-                        OutlinedButton(onClick = {
+                        OutlineAction(stringResource(R.string.record), {
                             if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) startRecording()
                             else micPermission.launch(Manifest.permission.RECORD_AUDIO)
-                        }, Modifier.weight(1f), enabled = !busy) { Icon(Icons.Filled.Mic, null); Text(" " + stringResource(R.string.record)) }
+                        }, Modifier.weight(1f), enabled = !busy, icon = Icons.Filled.Mic)
                     }
-                    OutlinedButton(onClick = { audioPicker.launch(arrayOf("audio/*", "video/*")) }, Modifier.weight(1f), enabled = !recording && !busy) {
-                        Icon(Icons.Filled.AudioFile, null); Text(" " + stringResource(R.string.choose_audio))
-                    }
+                    OutlineAction(stringResource(R.string.choose_audio), { audioPicker.launch(arrayOf("audio/*", "video/*")) }, Modifier.weight(1f), enabled = !recording && !busy, icon = Icons.Filled.AudioFile)
                 }
                 if (recording) {
-                    Text(stringResource(R.string.recording, recMs / 1000f))
-                    LinearProgressIndicator(progress = { recMs / OggOpus.MAX_MS.toFloat() }, Modifier.fillMaxWidth())
-                    LinearProgressIndicator(progress = { level }, Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.tertiary)
+                    ProgressPanel(stringResource(R.string.recording, recMs / 1000f), (recMs / OggOpus.MAX_MS.toFloat()).coerceIn(0f, 1f))
+                    LinearProgressIndicator(
+                        progress = { level }, modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
+                        color = MaterialTheme.colorScheme.secondary, trackColor = MaterialTheme.colorScheme.outlineVariant, drawStopIndicator = {},
+                    )
                 }
                 val c = clip
                 if (c != null && !recording) {
                     val total = c.durationMs.toFloat()
-                    Waveform(c, start / total, end / total)
-                    RangeSlider(
-                        value = start..end,
-                        valueRange = 0f..total,
-                        onValueChange = { r ->
-                            var a = r.start; var b = r.endInclusive
-                            val movedStart = a != start
-                            if (b - a > OggOpus.MAX_MS) { if (movedStart) b = a + OggOpus.MAX_MS else a = b - OggOpus.MAX_MS }
-                            if (b - a < MIN_SOUND_MS) { if (movedStart) a = (b - MIN_SOUND_MS).coerceAtLeast(0f) else b = (a + MIN_SOUND_MS).coerceAtMost(total) }
-                            start = a; end = b
-                        },
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) { Waveform(c, start / total, end / total) }
+                    CutRange(
+                        start, end, total, OggOpus.MAX_MS.toFloat(), MIN_SOUND_MS,
+                        onChange = { a, b -> start = a; end = b },
                     )
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.selection, start / 1000, end / 1000, (end - start) / 1000), Modifier.weight(1f))
-                        IconButton(onClick = {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
+                        Text(stringResource(R.string.selection, start / 1000, end / 1000, (end - start) / 1000), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                        TimeChip(seconds.format((end - start) / 1000), emphasized = true)
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
+                        TonalButton(stringResource(R.string.play), {
                             val a = start.toLong(); val b = end.toLong()
                             scope.launch { Speaker.play(withContext(Dispatchers.Default) { Pcm.prepare(c, a, b) }) }
-                        }) { Icon(Icons.Filled.PlayArrow, stringResource(R.string.play)) }
-                        IconButton(onClick = { Speaker.stop(); clip = null }) { Icon(Icons.AutoMirrored.Filled.VolumeOff, stringResource(R.string.remove_sound)) }
+                        }, Modifier.weight(1f), icon = Icons.Filled.PlayArrow)
+                        OutlineAction(stringResource(R.string.remove_sound), { Speaker.stop(); clip = null }, Modifier.weight(1f), icon = Icons.AutoMirrored.Filled.VolumeOff)
                     }
-                    Text(stringResource(R.string.drag_hint), style = MaterialTheme.typography.bodySmall)
-                    if (cutLong) Text(stringResource(R.string.long_file), style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.drag_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (cutLong) Text(stringResource(R.string.long_file), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
 
             // 3. Emoji
-            Section(stringResource(R.string.step_emoji)) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    EMOJIS.forEach { e ->
-                        val on = e in emojis
-                        FilterChip(
-                            selected = on,
-                            onClick = { emojis = if (on) emojis - e else if (emojis.size < 3) emojis + e else emojis },
-                            label = { Text(e, fontSize = 20.sp) },
-                        )
-                    }
-                }
+            StepCard(3, stringResource(R.string.title_emoji), done = emojis.isNotEmpty()) {
+                EmojiPicker(emojis) { emojis = it }
             }
         }
     }
@@ -297,16 +285,6 @@ fun EditorScreen(store: PackStore, packId: String, onDone: () -> Unit) {
         textDialog = false
         image = StickerImage.text(text, color.toArgb())
         error = null
-    }
-}
-
-@Composable
-internal fun Section(title: String, content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            content()
-        }
     }
 }
 
@@ -341,8 +319,8 @@ private fun TextStickerDialog(onDismiss: () -> Unit, onOk: (String, Color) -> Un
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TEXT_COLORS.forEach { c ->
                         Box(
-                            Modifier.size(36.dp).clip(CircleShape).background(c)
-                                .border(if (c == color) 3.dp else 1.dp, MaterialTheme.colorScheme.primary, CircleShape)
+                            Modifier.size(Space.touch).clip(CircleShape).background(c)
+                                .border(if (c == color) 3.dp else 1.dp, if (c == color) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, CircleShape)
                                 .clickable { color = c },
                         )
                     }

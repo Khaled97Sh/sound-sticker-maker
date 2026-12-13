@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">صانع الستيكرات الصوتية</string>
     <string name="packs_title">حزم ملصقاتي</string>
-    <string name="empty_home">اصنع حزمة ملصقات بصوت وأضفها إلى واتساب.\nاضغط + لتبدأ.</string>
+    <string name="empty_home">اصنع حزمة ملصقات بصوت وأضفها إلى واتساب.</string>
     <string name="new_pack">حزمة جديدة</string>
     <string name="pack_name">اسم الحزمة</string>
     <string name="publisher">اسمك</string>
@@ -70,4 +70,15 @@
     <string name="settings">الإعدادات</string>
     <string name="language">اللغة</string>
     <string name="update_in_whatsapp">تحديث في واتساب</string>
+    <string name="empty_title">لا توجد حزم بعد</string>
+    <string name="title_video">الفيديو</string>
+    <string name="title_cut">القص والصوت</string>
+    <string name="title_emoji">الإيموجي (من 1 إلى 3)</string>
+    <string name="title_image">الصورة</string>
+    <string name="title_sound">الصوت (اختياري، حتى 10 ثوانٍ)</string>
+    <string name="seconds_short">%1$.1f ث</string>
+    <string name="replace_video">تغيير الفيديو</string>
+    <string name="on_label">مفعّل</string>
+    <string name="off_label">متوقف</string>
+    <string name="emoji_count">تم اختيار %1$d من 3</string>
 </resources>

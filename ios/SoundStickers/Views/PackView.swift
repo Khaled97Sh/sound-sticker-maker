@@ -15,45 +15,71 @@ struct PackView: View {
         if let pack = store.pack(packID) {
             VStack(spacing: 0) {
                 ScrollView {
-                    Text(tr("stickers_count", pack.stickers.count) + " · " + tr("tap_hint")).font(.footnote).foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 16).padding(.top, 8)
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
+                    VStack(alignment: .leading, spacing: Theme.Space.sm) {
+                        HStack {
+                            Text(tr("stickers_count", pack.stickers.count)).font(.brandTitle).foregroundStyle(Theme.text)
+                            Spacer()
+                            if pack.stickers.contains(where: { $0.sound != nil }) { SoundBadge(size: 22) }
+                        }
+                        ProgressView(value: Double(pack.stickers.count), total: Double(Pack.maxStickers)).tint(Theme.primary)
+                        Text(tr("tap_hint")).font(.brandCaption).foregroundStyle(Theme.textSecondary)
+                    }.padding(.horizontal, Theme.Space.lg).padding(.top, Theme.Space.lg)
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Theme.Space.md), count: 3), spacing: Theme.Space.md) {
                         ForEach(pack.stickers) { s in
                             ZStack(alignment: .bottomTrailing) {
                                 Group {
                                     if pack.animated { AnimatedWebPView(url: store.file(pack.id, s.image), restart: restarts[s.image] ?? 0) }
                                     else { AsyncStillView(url: store.file(pack.id, s.image)) }
-                                }.padding(6)
-                                if s.sound != nil {
-                                    Image(systemName: "speaker.wave.2.fill").font(.caption2).foregroundStyle(.white).padding(5)
-                                        .background(Color.accentColor, in: Circle()).padding(4).accessibilityLabel(tr("sound_badge"))
-                                }
+                                }.padding(8)
+                                if s.sound != nil { SoundBadge(size: 24).padding(6) }
                             }
                             .aspectRatio(1, contentMode: .fit)
-                            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12))
+                            .background(Theme.tile, in: RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous))
                             .onTapGesture {
                                 restarts[s.image, default: 0] += 1   // picture and sound start together
                                 if let w = s.preview { sound.play(url: store.file(pack.id, w)) }
                             }
                             .contextMenu { Button(tr("delete"), role: .destructive) { askDeleteSticker = s } }
                         }
-                    }.padding(12)
+                        if pack.stickers.count < Pack.maxStickers {
+                            Button { adding = true } label: {
+                                Image(systemName: "plus").font(.title.weight(.semibold)).foregroundStyle(Theme.primary)
+                                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                    .aspectRatio(1, contentMode: .fit)
+                                    .overlay(RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous).stroke(Theme.primary, style: StrokeStyle(lineWidth: 2, dash: [7, 5])))
+                            }.accessibilityLabel(tr("add_sticker"))
+                        }
+                    }.padding(Theme.Space.lg)
                 }
-                VStack(spacing: 8) {
-                    if let message { Text(message).foregroundStyle(.red).font(.footnote).frame(maxWidth: .infinity, alignment: .leading) }
-                    else if pack.stickers.count < Pack.minStickers { Text(tr("need_more", Pack.minStickers - pack.stickers.count)).font(.footnote).frame(maxWidth: .infinity, alignment: .leading) }
-                    else if pack.stickers.contains(where: { $0.sound != nil }) { Text(tr("whatsapp_note")).font(.footnote).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading) }
-                    Button { adding = true } label: { Label(pack.stickers.count < Pack.maxStickers ? tr("add_sticker") : tr("pack_full"), systemImage: "plus").frame(maxWidth: .infinity) }
-                        .buttonStyle(.bordered).disabled(pack.stickers.count >= Pack.maxStickers)
-                    Button {
-                        message = nil
-                        do { try WhatsApp.send(pack, store: store) } catch { message = error.localizedDescription }
-                    } label: { Text(tr("add_to_whatsapp")).frame(maxWidth: .infinity) }
-                        .buttonStyle(.borderedProminent).disabled(pack.stickers.count < Pack.minStickers)
-                }.padding(16).background(.bar)
+                VStack(spacing: Theme.Space.md) {
+                    if let message { StatusBanner(tone: .error, text: message) }
+                    else if pack.stickers.count < Pack.minStickers { StatusBanner(tone: .info, text: tr("need_more", Pack.minStickers - pack.stickers.count)) }
+                    else if pack.stickers.contains(where: { $0.sound != nil }) { StatusBanner(tone: .info, text: tr("whatsapp_note")) }
+                    if pack.stickers.count >= Pack.minStickers {
+                        Button {
+                            message = nil
+                            do { try WhatsApp.send(pack, store: store) } catch { message = error.localizedDescription }
+                        } label: { Label(tr("add_to_whatsapp"), systemImage: "paperplane.fill") }
+                            .buttonStyle(.brandPrimary)
+                        if pack.stickers.count >= Pack.maxStickers { StatusBanner(tone: .info, text: tr("pack_full")) }
+                    } else {
+                        Button { adding = true } label: { Label(tr("add_sticker"), systemImage: "plus") }
+                            .buttonStyle(.brandPrimary)
+                        Button {} label: { Label(tr("add_to_whatsapp"), systemImage: "paperplane.fill") }
+                            .buttonStyle(.brandOutline).disabled(true)
+                    }
+                }
+                .padding(Theme.Space.lg)
+                .barBackground()
             }
-            .navigationTitle(pack.name).navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(role: .destructive) { askDeletePack = true } label: { Image(systemName: "trash") } } }
+            .screenBackground()
+            .navigationTitle(pack.name).navigationBarTitleDisplayMode(.inline).brandNavBar()
+            .toolbar {
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    if pack.stickers.count < Pack.maxStickers { Button { adding = true } label: { Image(systemName: "plus") }.accessibilityLabel(tr("add_sticker")) }
+                    Button(role: .destructive) { askDeletePack = true } label: { Image(systemName: "trash") }.accessibilityLabel(tr("delete"))
+                }
+            }
             .navigationDestination(isPresented: $adding) {
                 if pack.animated { VideoEditorView(packID: pack.id) } else { StillEditorView(packID: pack.id) }
             }

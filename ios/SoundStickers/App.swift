@@ -6,6 +6,8 @@ struct SoundStickersApp: App {
     @StateObject private var store = PackStore()
     @State private var asking = L10n.isFirstRun
 
+    init() { Theme.configureAppearance() }
+
     var body: some Scene {
         WindowGroup {
             HomeView()
@@ -13,7 +15,7 @@ struct SoundStickersApp: App {
                 .id(L10n.code)   // rebuild every screen when the language changes
                 .environment(\.layoutDirection, L10n.code == "en" ? .leftToRight : .rightToLeft)
                 .environment(\.locale, Locale(identifier: L10n.code))
-                .tint(Color(red: 0.42, green: 0.30, blue: 0.95))
+                .tint(Theme.primary)
                 // Shown once, before anything else, and cannot be skipped.
                 .sheet(isPresented: $asking) { LanguageSheet(first: true) { asking = false }.interactiveDismissDisabled() }
         }

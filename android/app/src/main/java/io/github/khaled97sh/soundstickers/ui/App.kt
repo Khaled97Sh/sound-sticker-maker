@@ -1,19 +1,12 @@
 package io.github.khaled97sh.soundstickers.ui
 
 import android.graphics.BitmapFactory
-import android.os.Build
 import android.graphics.ImageDecoder
 import android.graphics.drawable.AnimatedImageDrawable
 import android.widget.ImageView
 import androidx.compose.foundation.Image
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,28 +14,17 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import io.github.khaled97sh.soundstickers.data.PackStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 
-private val Violet = Color(0xFF6C4CF1)
-
 @Composable
 fun App(store: PackStore) {
-    val dark = isSystemInDarkTheme()
-    val ctx = LocalContext.current
-    val colors = when {
-        Build.VERSION.SDK_INT >= 31 -> if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
-        dark -> darkColorScheme(primary = Violet)
-        else -> lightColorScheme(primary = Violet)
-    }
-    MaterialTheme(colorScheme = colors) {
+    SoundStickersTheme {
         // Routes: "home", "pack:<id>", "edit:<id>".
         var route by rememberSaveable { mutableStateOf("home") }
         when {

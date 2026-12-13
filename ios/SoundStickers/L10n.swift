@@ -17,7 +17,7 @@ enum L10n {
 
     static let ar: [String: String] = [
         "app_name": "صانع الستيكرات الصوتية", "packs_title": "حزم ملصقاتي",
-        "empty_home": "اصنع حزمة ملصقات بصوت وأضفها إلى واتساب.\nاضغط + لتبدأ.",
+        "empty_home": "اصنع حزمة ملصقات بصوت وأضفها إلى واتساب.",
         "new_pack": "حزمة جديدة", "pack_name": "اسم الحزمة", "publisher": "اسمك",
         "create": "إنشاء", "cancel": "إلغاء", "ok": "حسنًا", "delete": "حذف", "back": "رجوع",
         "kind_video": "ملصقات فيديو", "kind_still": "ملصقات ثابتة",
@@ -48,11 +48,15 @@ enum L10n {
         "err_too_big": "هذا الجزء أثقل من حد ملصق واتساب (500 كيلوبايت). اقصّ جزءًا أقصر.",
         "err_save": "تعذر حفظ الملصق: %@", "err_check": "لم يجتز الملصق فحص واتساب: %@",
         "sound_badge": "فيه صوت", "choose_language": "اختر اللغة · Choose language",
+        "empty_title": "لا توجد حزم بعد", "title_video": "الفيديو", "title_cut": "القص والصوت",
+        "title_emoji": "الإيموجي (من 1 إلى 3)", "title_image": "الصورة", "title_sound": "الصوت (اختياري، حتى 10 ثوانٍ)",
+        "seconds_short": "%.1f ث", "replace_video": "تغيير الفيديو", "on_label": "مفعّل", "off_label": "متوقف",
+        "emoji_count": "تم اختيار %d من 3",
     ]
 
     static let en: [String: String] = [
         "app_name": "Sound Stickers", "packs_title": "My sticker packs",
-        "empty_home": "Make a sticker pack with sounds and add it to WhatsApp.\nTap + to start.",
+        "empty_home": "Make a sticker pack with sounds and add it to WhatsApp.",
         "new_pack": "New pack", "pack_name": "Pack name", "publisher": "Your name",
         "create": "Create", "cancel": "Cancel", "ok": "OK", "delete": "Delete", "back": "Back",
         "kind_video": "Video stickers", "kind_still": "Still stickers",
@@ -83,5 +87,9 @@ enum L10n {
         "err_too_big": "This part is too heavy for a WhatsApp sticker (500 KB). Cut a shorter part.",
         "err_save": "Could not save the sticker: %@", "err_check": "The sticker did not pass the WhatsApp check: %@",
         "sound_badge": "Has sound", "choose_language": "اختر اللغة · Choose language",
+        "empty_title": "No packs yet", "title_video": "Video", "title_cut": "Cut and sound",
+        "title_emoji": "Emoji (1 to 3)", "title_image": "Picture", "title_sound": "Sound (optional, up to 10 seconds)",
+        "seconds_short": "%.1f s", "replace_video": "Change video", "on_label": "On", "off_label": "Off",
+        "emoji_count": "%d of 3 chosen",
     ]
 }

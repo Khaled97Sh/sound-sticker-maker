@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">Sound Stickers</string>
     <string name="packs_title">My sticker packs</string>
-    <string name="empty_home">Make a sticker pack with sounds and add it to WhatsApp.\nTap + to start.</string>
+    <string name="empty_home">Make a sticker pack with sounds and add it to WhatsApp.</string>
     <string name="new_pack">New pack</string>
     <string name="pack_name">Pack name</string>
     <string name="publisher">Your name</string>
@@ -70,4 +70,15 @@
     <string name="settings">Settings</string>
     <string name="language">Language</string>
     <string name="update_in_whatsapp">Update in WhatsApp</string>
+    <string name="empty_title">No packs yet</string>
+    <string name="title_video">Video</string>
+    <string name="title_cut">Cut and sound</string>
+    <string name="title_emoji">Emoji (1 to 3)</string>
+    <string name="title_image">Picture</string>
+    <string name="title_sound">Sound (optional, up to 10 seconds)</string>
+    <string name="seconds_short">%1$.1f s</string>
+    <string name="replace_video">Change video</string>
+    <string name="on_label">On</string>
+    <string name="off_label">Off</string>
+    <string name="emoji_count">%1$d of 3 chosen</string>
 </resources>
