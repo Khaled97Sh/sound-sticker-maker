@@ -33,7 +33,7 @@ targets:
       path: SoundStickers/Info.plist
       properties:
         LSApplicationQueriesSchemes: [whatsapp]
-        CFBundleDisplayName: K Sound Stickers
+        CFBundleDisplayName: K.Stickers
         CFBundleLocalizations: [en, ar]
         CFBundleDevelopmentRegion: en
         UILaunchScreen:
