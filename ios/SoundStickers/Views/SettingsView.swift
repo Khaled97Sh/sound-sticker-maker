@@ -6,12 +6,13 @@ private let repoURL = "https://github.com/Khaled97Sh/sound-sticker-maker"
 
 /// Language choice and the About page: who made the app and how to reach them.
 struct SettingsView: View {
-    let done: () -> Void
+    @Environment(\.dismiss) private var dismiss
     @State private var pickLanguage = false
     private var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "" }
 
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 0) {
+            header
             ScrollView {
                 VStack(spacing: 12) {
                     card {
@@ -36,11 +37,24 @@ struct SettingsView: View {
                     }
                 }.padding(16)
             }
-            .background(Theme.background)
-            .navigationTitle(tr("settings")).navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(tr("ok"), action: done) } }
-            .sheet(isPresented: $pickLanguage) { LanguageSheet(first: false) { pickLanguage = false } }
         }
+        .screenBackground()
+        .toolbar(.hidden, for: .navigationBar)
+        .sheet(isPresented: $pickLanguage) { LanguageSheet(first: false) { pickLanguage = false } }
+    }
+
+    /// Same midnight header as the Android page: back arrow at the start edge (it mirrors in Arabic), then the title.
+    private var header: some View {
+        HStack(spacing: Theme.Space.sm) {
+            Button { dismiss() } label: {
+                Image(systemName: "chevron.backward").font(.title3.weight(.semibold)).foregroundStyle(.white).frame(width: 48, height: 48)
+            }.accessibilityLabel(tr("back"))
+            Text(tr("settings")).font(.brandHeadline).foregroundStyle(.white)
+            Spacer()
+        }
+        .padding(.horizontal, Theme.Space.sm).padding(.bottom, Theme.Space.sm).padding(.top, Theme.Space.xs)
+        .frame(maxWidth: .infinity)
+        .background(Theme.headerGradient.ignoresSafeArea(edges: .top))
     }
 
     private func card<C: View>(@ViewBuilder _ content: () -> C) -> some View {

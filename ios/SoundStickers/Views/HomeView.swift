@@ -41,7 +41,7 @@ struct HomeView: View {
                     path.append(store.create(name: name, publisher: publisher, animated: animated).id)
                 } cancel: { creating = false }
             }
-            .sheet(isPresented: $settings) { SettingsView { settings = false } }
+            .navigationDestination(isPresented: $settings) { SettingsView() }
         }
     }
 
