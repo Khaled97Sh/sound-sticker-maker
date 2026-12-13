@@ -81,7 +81,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                 InfoRow(Icons.Filled.Email, stringResource(R.string.contact), EMAIL) {
                     runCatching { ctx.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$EMAIL"))) }
                 }
-                InfoRow(Icons.Filled.Code, stringResource(R.string.open_source), "GitHub · MIT") {
+                InfoRow(Icons.Filled.Code, stringResource(R.string.open_source), "GitHub · PolyForm NC") {
                     runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(REPO))) }
                 }
             }

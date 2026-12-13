@@ -32,7 +32,7 @@ struct SettingsView: View {
                         VStack(spacing: 0) {
                             row("person.fill", tr("developer"), developerName)
                             Link(destination: URL(string: "mailto:\(developerEmail)")!) { row("envelope.fill", tr("contact"), developerEmail, tappable: true) }
-                            Link(destination: URL(string: repoURL)!) { row("chevron.left.forwardslash.chevron.right", tr("open_source"), "GitHub · MIT", tappable: true) }
+                            Link(destination: URL(string: repoURL)!) { row("chevron.left.forwardslash.chevron.right", tr("open_source"), "GitHub · PolyForm NC", tappable: true) }
                         }
                     }
                 }.padding(16)

@@ -110,4 +110,4 @@ Videos, sounds and packs stay on your phone. The apps have no network code and n
 
 ## License
 
-MIT
+[PolyForm Noncommercial 1.0.0](LICENSE). The source is open to read, run and modify for personal and other noncommercial use. You may **not** sell it, or republish it as part of a commercial product. Copies you received before this change (the project started under MIT) keep the MIT terms they came with.
