@@ -1,4 +1,4 @@
-# Sound Stickers · صانع الستيكرات الصوتية
+# K Sound Stickers · صانع الستيكرات الصوتية
 
 Apps that make **WhatsApp stickers with sound**: pick a video, cut up to 10 seconds, keep its sound, and send the pack to WhatsApp. Everything runs on the phone, with no server, no account and no tracking. The interface is **Arabic by default**, with English as a setting (and a language popup on first launch).
 
@@ -23,7 +23,7 @@ WhatsApp supports sounds in third-party sticker packs from Android **2.26.48.10*
 - **Keep or replace the sound:** keep the video's sound, record a new one (Android), or pick an audio file (iOS).
 - **Still stickers:** a photo fitted to 512×512 WebP under 100 KB, with an optional sound.
 - **Packs:** 3 to 30 stickers per pack, up to 3 emojis per sticker, add more later and press **Update in WhatsApp**.
-- **Arabic and English:** right-to-left layout, language setting, and the app name follows the phone language (صانع الستيكرات الصوتية / Sound Stickers).
+- **Arabic and English:** right-to-left layout, language setting, and the app name follows the phone language (صانع الستيكرات الصوتية / K Sound Stickers).
 - **Tap to hear:** tap a sticker in the app to see it move and hear its sound together.
 
 ## How it works

@@ -59,7 +59,7 @@ enum L10n {
     ]
 
     static let en: [String: String] = [
-        "app_name": "Sound Stickers", "packs_title": "My sticker packs",
+        "app_name": "K Sound Stickers", "packs_title": "My sticker packs",
         "empty_home": "Make a sticker pack with sounds and add it to WhatsApp.",
         "new_pack": "New pack", "pack_name": "Pack name", "publisher": "Your name",
         "create": "Create", "cancel": "Cancel", "ok": "OK", "delete": "Delete", "back": "Back",

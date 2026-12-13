@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Sound Stickers</string>
+    <string name="app_name">K Sound Stickers</string>
     <string name="packs_title">My sticker packs</string>
     <string name="empty_home">Make a sticker pack with sounds and add it to WhatsApp.</string>
     <string name="new_pack">New pack</string>
