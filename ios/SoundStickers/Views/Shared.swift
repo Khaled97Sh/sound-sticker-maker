@@ -130,7 +130,6 @@ final class SoundPlayer: ObservableObject {
 struct LanguageSheet: View {
     let first: Bool
     let done: () -> Void
-    @AppStorage(L10n.key) private var lang = ""
     @State private var chosen = L10n.code
 
     var body: some View {
@@ -156,12 +155,21 @@ struct LanguageSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .brandNavBar()
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button(first ? "OK · موافق" : tr("ok")) { lang = chosen; done() } }
+                ToolbarItem(placement: .confirmationAction) { Button(first ? "OK · موافق" : tr("ok")) { apply() } }
                 if !first { ToolbarItem(placement: .cancellationAction) { Button(tr("cancel")) { done() } } }
             }
         }
         .presentationDetents([.medium])
         .environment(\.layoutDirection, first ? .leftToRight : (L10n.code == "en" ? .leftToRight : .rightToLeft))
+    }
+
+    /// Closes the sheet first, then switches, so the whole app rebuilds cleanly in the new language.
+    private func apply() {
+        let picked = chosen
+        let changed = picked != L10n.code || L10n.isFirstRun
+        done()
+        guard changed else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { LanguageManager.shared.set(picked) }
     }
 }
 

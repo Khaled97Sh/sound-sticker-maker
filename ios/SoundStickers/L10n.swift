@@ -1,4 +1,6 @@
 import Foundation
+import SwiftUI
+import UIKit
 
 /// Arabic is the default language; English is a setting. Switching is instant, no restart.
 enum L10n {
@@ -96,4 +98,28 @@ enum L10n {
         "seconds_short": "%.1f s", "replace_video": "Change video", "on_label": "On", "off_label": "Off",
         "emoji_count": "%d of 3 chosen",
     ]
+}
+
+/// The one place the app language changes. Publishing [code] rebuilds every screen, and the UIKit parts
+/// (navigation bars, back buttons) are told the direction too, so nothing keeps the old language.
+final class LanguageManager: ObservableObject {
+    static let shared = LanguageManager()
+    @Published private(set) var code: String = L10n.code
+
+    var layoutDirection: LayoutDirection { code == "en" ? .leftToRight : .rightToLeft }
+
+    init() { Self.applyDirection(L10n.code) }
+
+    func set(_ new: String) {
+        guard new == "ar" || new == "en" else { return }
+        UserDefaults.standard.set(new, forKey: L10n.key)
+        Self.applyDirection(new)
+        code = new
+    }
+
+    private static func applyDirection(_ code: String) {
+        let attr: UISemanticContentAttribute = code == "en" ? .forceLeftToRight : .forceRightToLeft
+        UIView.appearance().semanticContentAttribute = attr
+        UINavigationBar.appearance().semanticContentAttribute = attr
+    }
 }
