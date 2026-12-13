@@ -63,10 +63,9 @@ import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(store: PackStore, onOpen: (String) -> Unit) {
+fun HomeScreen(store: PackStore, onOpen: (String) -> Unit, onSettings: () -> Unit) {
     var packs by remember { mutableStateOf<List<StickerPack>?>(null) }
     var creating by rememberSaveable { mutableStateOf(false) }
-    var settings by rememberSaveable { mutableStateOf(false) }
     val ctx = LocalContext.current
     var firstRun by remember { mutableStateOf(Lang.saved(ctx) == null) }
     LaunchedEffect(Unit) { packs = withContext(Dispatchers.IO) { store.list() } }
@@ -85,7 +84,7 @@ fun HomeScreen(store: PackStore, onOpen: (String) -> Unit) {
                 BrandMark(44.dp)
                 Spacer(Modifier.width(Space.md))
                 Text(stringResource(R.string.packs_title), Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall, color = Color.White)
-                IconButton(onClick = { settings = true }) { Icon(Icons.Filled.Settings, stringResource(R.string.settings), tint = Color.White) }
+                IconButton(onClick = onSettings) { Icon(Icons.Filled.Settings, stringResource(R.string.settings), tint = Color.White) }
             }
         },
         floatingActionButton = {
@@ -115,10 +114,6 @@ fun HomeScreen(store: PackStore, onOpen: (String) -> Unit) {
     if (firstRun) LanguageDialog(first = true, onDismiss = {}) { lang ->
         Lang.set(ctx, lang); firstRun = false
         if (lang != Lang.AR) Lang.activity(ctx)?.recreate()
-    }
-    if (settings) LanguageDialog(first = false, onDismiss = { settings = false }) { lang ->
-        settings = false
-        if (lang != Lang.current(ctx)) { Lang.set(ctx, lang); Lang.activity(ctx)?.recreate() }
     }
 
     if (creating) NewPackDialog(
@@ -211,7 +206,7 @@ private fun NewPackDialog(onDismiss: () -> Unit, onCreate: (String, String, Bool
 
 /** Language choice. On first launch it is bilingual and cannot be dismissed. */
 @Composable
-private fun LanguageDialog(first: Boolean, onDismiss: () -> Unit, onPick: (String) -> Unit) {
+internal fun LanguageDialog(first: Boolean, onDismiss: () -> Unit, onPick: (String) -> Unit) {
     val ctx = LocalContext.current
     var chosen by rememberSaveable { mutableStateOf(Lang.current(ctx)) }
     AlertDialog(

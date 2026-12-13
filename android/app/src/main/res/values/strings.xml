@@ -81,4 +81,9 @@
     <string name="on_label">On</string>
     <string name="off_label">Off</string>
     <string name="emoji_count">%1$d of 3 chosen</string>
+    <string name="version_x">Version %1$s</string>
+    <string name="about_desc">Make WhatsApp stickers with sound: cut a video, keep its sound, and send the pack to WhatsApp.</string>
+    <string name="developer">Developer</string>
+    <string name="contact">Contact</string>
+    <string name="open_source">Open source</string>
 </resources>

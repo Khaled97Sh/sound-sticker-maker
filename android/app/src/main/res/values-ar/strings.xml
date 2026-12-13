@@ -81,4 +81,9 @@
     <string name="on_label">مفعّل</string>
     <string name="off_label">متوقف</string>
     <string name="emoji_count">تم اختيار %1$d من 3</string>
+    <string name="version_x">الإصدار %1$s</string>
+    <string name="about_desc">اصنع ملصقات واتساب بصوت: اقصّ فيديو، احتفظ بصوته، وأرسل الحزمة إلى واتساب.</string>
+    <string name="developer">المطوّر</string>
+    <string name="contact">تواصل معي</string>
+    <string name="open_source">مفتوح المصدر</string>
 </resources>

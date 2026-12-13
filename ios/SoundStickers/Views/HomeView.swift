@@ -41,7 +41,7 @@ struct HomeView: View {
                     path.append(store.create(name: name, publisher: publisher, animated: animated).id)
                 } cancel: { creating = false }
             }
-            .sheet(isPresented: $settings) { LanguageSheet(first: false) { settings = false } }
+            .sheet(isPresented: $settings) { SettingsView { settings = false } }
         }
     }
 

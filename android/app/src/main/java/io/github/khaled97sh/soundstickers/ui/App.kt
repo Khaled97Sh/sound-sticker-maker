@@ -25,7 +25,7 @@ import java.io.File
 @Composable
 fun App(store: PackStore) {
     SoundStickersTheme {
-        // Routes: "home", "pack:<id>", "edit:<id>".
+        // Routes: "home", "settings", "pack:<id>", "edit:<id>".
         var route by rememberSaveable { mutableStateOf("home") }
         when {
             route.startsWith("pack:") -> {
@@ -37,7 +37,8 @@ fun App(store: PackStore) {
                 if (store.get(id)?.animated == true) VideoEditorScreen(store, id, onDone = { route = "pack:$id" })
                 else EditorScreen(store, id, onDone = { route = "pack:$id" })
             }
-            else -> HomeScreen(store, onOpen = { route = "pack:$it" })
+            route == "settings" -> SettingsScreen(onBack = { route = "home" })
+            else -> HomeScreen(store, onOpen = { route = "pack:$it" }, onSettings = { route = "settings" })
         }
     }
 }
